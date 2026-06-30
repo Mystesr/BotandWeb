@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}PokéNode — Cobblemon Discord Bot{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="hero-eyebrow">Cobblemon Discord Bot</p>
+  <h1 class="hero-title">PokéNode<br><span>Your Cobblemon HQ</span></h1>
+  <p class="hero-sub">Pokédex, competitive meta, server league standings, economy, events — all in one bot and dashboard.</p>
+  <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/pokedex" class="btn">Open Pokédex</a>
+    <a href="/league"  class="btn btn-gold">League Standings</a>
+    <a href="/meta"    class="btn btn-ghost">Competitive Meta</a>
+  </div>
+</section>
+
+<div class="container">
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📖</div>
+      <div class="feature-title">Full Pokédex</div>
+      <p class="feature-desc">Look up any Pokémon — stats, types, abilities, Pokédex entries. Cobblemon spawn info included.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏆</div>
+      <div class="feature-title">Server League</div>
+      <p class="feature-desc">Track ranked battles, climb the standings, earn rank titles from Unranked to Champion.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Competitive Meta</div>
+      <p class="feature-desc">Cobblemon VGC-style tier list: Uber, OU, UU, RU, NU, PU with usage stats and analysis.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <div class="feature-title">Economy</div>
+      <p class="feature-desc">PokéCoins, trainer levels, daily check-ins, shiny tracking and trading board.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <h2 style="font-family:var(--font-head);font-size:1rem;color:var(--gold);margin-bottom:1.25rem;letter-spacing:.05em;">BOT COMMANDS</h2>
+    <div class="card" style="max-width:680px;">
+      <div class="cmd"><span class="cmd-name">/dex &lt;pokemon&gt;</span><span class="cmd-desc">Full Pokédex entry with stats, types and abilities</span></div>
+      <div class="cmd"><span class="cmd-name">/cobblemon &lt;pokemon&gt;</span><span class="cmd-desc">Cobblemon-specific info: spawns, drops, links</span></div>
+      <div class="cmd"><span class="cmd-name">/league standings</span><span class="cmd-desc">View current season leaderboard</span></div>
+      <div class="cmd"><span class="cmd-name">/league report &lt;@user&gt;</span><span class="cmd-desc">Log a ranked battle win against another player</span></div>
+      <div class="cmd"><span class="cmd-name">/league profile [&lt;@user&gt;]</span><span class="cmd-desc">View your or someone else's league profile</span></div>
+      <div class="cmd"><span class="cmd-name">/meta tierlist [tier]</span><span class="cmd-desc">Cobblemon competitive tier list, optionally filtered</span></div>
+      <div class="cmd"><span class="cmd-name">/meta pokemon &lt;name&gt;</span><span class="cmd-desc">Detailed meta report for a specific Pokémon</span></div>
+      <div class="cmd"><span class="cmd-name">/balance</span><span class="cmd-desc">Check your PokéCoin balance</span></div>
+      <div class="cmd"><span class="cmd-name">/checkin</span><span class="cmd-desc">Daily coin reward</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

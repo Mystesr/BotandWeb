@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Competitive Meta — PokéNode{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding:3rem 2rem 2rem;">
+  <p class="hero-eyebrow">Cobblemon Competitive</p>
+  <h1 class="hero-title" style="font-size:clamp(1.8rem,4vw,2.6rem);">Tier List & Meta Report</h1>
+  <p class="hero-sub">VGC-style competitive tiers based on usage and viability.</p>
+</section>
+
+<div class="container">
+  <div id="loading" class="loading">Loading meta data...</div>
+  <div id="tiers"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const TIER_INFO = {
+  Uber: { label: '🔴 Uber — Broken / Banned', cls: 'tier-uber' },
+  OU:   { label: '🟠 OU — OverUsed (Top Meta)', cls: 'tier-ou' },
+  UU:   { label: '🟡 UU — UnderUsed', cls: 'tier-uu' },
+  RU:   { label: '🟢 RU — RarelyUsed', cls: 'tier-ru' },
+  NU:   { label: '🔵 NU — NeverUsed', cls: 'tier-nu' },
+  PU:   { label: '🟣 PU — Barely Viable', cls: 'tier-pu' },
+};
+const ORDER = ['Uber','OU','UU','RU','NU','PU'];
+
+function stars(n) {
+  const filled = Math.min(n, 5);
+  return '⭐'.repeat(filled) + '☆'.repeat(5 - filled);
+}
+
+fetch('/api/meta')
+  .then(r => r.json())
+  .then(rows => {
+    document.getElementById('loading').style.display = 'none';
+    const container = document.getElementById('tiers');
+
+    const grouped = {};
+    rows.forEach(r => {
+      (grouped[r.tier] = grouped[r.tier] || []).push(r);
+    });
+
+    ORDER.forEach(tier => {
+      if (!grouped[tier]) return;
+      const info = TIER_INFO[tier];
+      const section = document.createElement('div');
+      section.className = 'tier-section';
+      section.innerHTML = `<div class="tier-header ${info.cls}">${info.label}</div>`;
+
+      grouped[tier]
+        .sort((a,b) => b.usage_pct - a.usage_pct)
+        .forEach(mon => {
+          const row = document.createElement('div');
+          row.className = 'meta-mon';
+          row.innerHTML = `
+            <span class="meta-mon-name">${mon.pokemon}</span>
+            <span class="meta-mon-role">${mon.role}</span>
+            <span class="meta-stars">${stars(mon.viability)}</span>
+            <span class="meta-usage">${mon.usage_pct.toFixed(1)}% usage</span>
+          `;
+          row.title = mon.notes || '';
+          section.appendChild(row);
+        });
+
+      container.appendChild(section);
+    });
+  })
+  .catch(() => {
+    document.getElementById('loading').textContent = 'Failed to load meta data.';
+  });
+</script>
+{% endblock %}

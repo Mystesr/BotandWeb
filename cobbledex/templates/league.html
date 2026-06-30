@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}League Standings — PokéNode{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding:3rem 2rem 2rem;">
+  <p class="hero-eyebrow">Server League</p>
+  <h1 class="hero-title" style="font-size:clamp(1.8rem,4vw,2.6rem);">Season 1 Standings</h1>
+  <p class="hero-sub">Ranked battles reported via <code>/league report</code> in Discord.</p>
+</section>
+
+<div class="container">
+  <div id="loading" class="loading">Loading standings...</div>
+  <div id="empty" class="error-msg" style="display:none;color:var(--muted);">
+    No matches reported yet this season. Use <code>/league report</code> in Discord to get started!
+  </div>
+  <div class="table-wrap" id="table-wrap" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Trainer</th>
+          <th>Rank</th>
+          <th>Points</th>
+          <th>W</th>
+          <th>L</th>
+          <th>Win %</th>
+        </tr>
+      </thead>
+      <tbody id="standings-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function rankClass(rank) {
+  if (rank === 'Champion') return 'rank-champion';
+  if (rank === 'Elite Four') return 'rank-elite';
+  if (rank === 'Gym Leader') return 'rank-gym';
+  return '';
+}
+
+fetch('/api/league')
+  .then(r => r.json())
+  .then(rows => {
+    document.getElementById('loading').style.display = 'none';
+    if (!rows.length) {
+      document.getElementById('empty').style.display = 'block';
+      return;
+    }
+    const body = document.getElementById('standings-body');
+    rows.forEach((row, i) => {
+      const total = row.wins + row.losses;
+      const wr = total > 0 ? ((row.wins/total)*100).toFixed(1) + '%' : '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td>${row.username}</td>
+        <td><span class="rank-badge ${rankClass(row.rank_title)}">${row.rank_title}</span></td>
+        <td>${row.points}</td>
+        <td>${row.wins}</td>
+        <td>${row.losses}</td>
+        <td>${wr}</td>
+      `;
+      body.appendChild(tr);
+    });
+    document.getElementById('table-wrap').style.display = 'block';
+  })
+  .catch(() => {
+    document.getElementById('loading').textContent = 'Failed to load standings.';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Pokédex — PokéNode{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding:3rem 2rem 2rem;">
+  <p class="hero-eyebrow">Pokédex</p>
+  <h1 class="hero-title" style="font-size:clamp(1.8rem,4vw,2.6rem);">Search Any Pokémon</h1>
+  <div class="search-wrap">
+    <input type="text" id="search-input" class="search-input" placeholder="Try 'pikachu' or '25'..." />
+    <button id="search-btn" class="btn">Search</button>
+  </div>
+</section>
+
+<div class="container">
+  <div id="detail-panel" class="detail-panel"></div>
+  <div id="loading" class="loading" style="display:none;">Searching the Pokédex...</div>
+  <div id="error" class="error-msg" style="display:none;"></div>
+
+  <h2 style="font-family:var(--font-head);font-size:.9rem;color:var(--gold);margin:2rem 0 1rem;letter-spacing:.05em;">QUICK PICKS</h2>
+  <div class="card-grid" id="quick-picks"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const QUICK = ["pikachu","charizard","bulbasaur","squirtle","eevee","snorlax","gengar","mewtwo","garchomp","lucario","dragonite","tyranitar"];
+
+async function loadPokemon(name) {
+  const panel = document.getElementById('detail-panel');
+  const loading = document.getElementById('loading');
+  const error = document.getElementById('error');
+  error.style.display = 'none';
+  panel.classList.remove('visible');
+  loading.style.display = 'block';
+
+  try {
+    const res = await fetch(`/api/pokemon/${name.toLowerCase()}`);
+    const data = await res.json();
+    loading.style.display = 'none';
+
+    if (data.error) {
+      error.textContent = `Couldn't find "${name}". Check the spelling!`;
+      error.style.display = 'block';
+      return;
+    }
+
+    const typesHtml = data.types.map(t => typeBadge(t)).join(' ');
+    const statsHtml = Object.entries(data.stats).map(([k,v]) =>
+      statBar(k.replace('special-attack','Sp.Atk').replace('special-defense','Sp.Def').replace('attack','Attack').replace('defense','Defense').replace('speed','Speed').replace('hp','HP'), v)
+    ).join('');
+
+    panel.innerHTML = `
+      <div class="detail-sprite">
+        <img src="${data.sprite}" alt="${data.name}" />
+        <div class="poke-num">#${String(data.id).padStart(4,'0')}</div>
+      </div>
+      <div class="detail-info">
+        <div class="detail-title">${data.name.charAt(0).toUpperCase() + data.name.slice(1)}</div>
+        <div class="types" style="justify-content:flex-start;margin-bottom:.75rem;">${typesHtml}</div>
+        <p class="detail-flavor">${data.flavor}</p>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;">
+          Height: ${(data.height/10).toFixed(1)}m &nbsp;•&nbsp; Weight: ${(data.weight/10).toFixed(1)}kg<br>
+          Abilities: ${data.abilities.map(a => a.replace('-',' ')).join(', ')}
+        </p>
+        ${statsHtml}
+        <a href="https://cobblemon.tools/pokedex/${data.name}" target="_blank" class="btn btn-ghost" style="display:inline-block;margin-top:1rem;">View Cobblemon Spawn Info →</a>
+      </div>
+    `;
+    panel.classList.add('visible');
+  } catch (e) {
+    loading.style.display = 'none';
+    error.textContent = 'Something went wrong. Try again.';
+    error.style.display = 'block';
+  }
+}
+
+document.getElementById('search-btn').addEventListener('click', () => {
+  const val = document.getElementById('search-input').value.trim();
+  if (val) loadPokemon(val);
+});
+document.getElementById('search-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('search-btn').click();
+});
+
+// Quick pick cards
+const grid = document.getElementById('quick-picks');
+QUICK.forEach(name => {
+  const card = document.createElement('div');
+  card.className = 'poke-card';
+  card.innerHTML = `<div class="poke-name">${name.charAt(0).toUpperCase()+name.slice(1)}</div>`;
+  card.addEventListener('click', () => loadPokemon(name));
+
+  fetch(`/api/pokemon/${name}`).then(r => r.json()).then(d => {
+    if (!d.error) {
+      card.innerHTML = `
+        <img src="${d.sprite}" alt="${d.name}" loading="lazy" />
+        <div class="poke-name">${d.name.charAt(0).toUpperCase()+d.name.slice(1)}</div>
+        <div class="poke-num">#${String(d.id).padStart(4,'0')}</div>
+        <div class="types">${d.types.map(t => typeBadge(t)).join(' ')}</div>
+      `;
+    }
+  }).catch(()=>{});
+
+  grid.appendChild(card);
+});
+</script>
+{% endblock %}
